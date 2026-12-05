@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>The tool has moved | Plurisana Institute</title>
+<link rel="canonical" href="https://tool.plurisana.org/">
+<style>
+html{color-scheme:light dark}
+body{margin:0;padding:48px 20px;font:17px/1.5 Arial,Helvetica,sans-serif;background:#F7F4EC;color:#1B1F3B}
+main{max-width:34rem;margin:0 auto}
+h1{font-size:1.5rem;margin:0 0 12px}
+a{color:#1E2A78}
+@media (prefers-color-scheme:dark){body{background:#12152B;color:#F2F0E8}a{color:#B9C2FF}}
+</style>
+</head>
+<body>
+<main>
+<h1>The tool has moved</h1>
+<p>Plurisana Institute's tool is now at <a href="https://tool.plurisana.org/">tool.plurisana.org</a>. This page takes you there, with any entries that this browser keeps.</p>
+</main>
+<script>
+(async function(){var NEW="https://tool.plurisana.org",K1="chlp.device.v1",K2="chlp.device.ledger.v1",PEND="plurisana.carry.v1",TRY="plurisana.carry.tries",PART=50000,L=window.location,path=L.pathname,q=L.search,h=L.hash||"";
+function get(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function set(k,v){try{localStorage.setItem(k,v);return true;}catch(e){return false;}}
+function del(k){try{localStorage.removeItem(k);}catch(e){}}
+function parse(t){try{return JSON.parse(t||"null");}catch(e){return null;}}
+function b64(u){var s="",i;for(i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s).replace(/\+/g,"-").replace(/\//g,"_").replace(/=+$/,"");}
+function unb64(t){t=t.replace(/-/g,"+").replace(/_/g,"/");while(t.length%4)t+="=";var b=atob(t),u=new Uint8Array(b.length),i;for(i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new TextDecoder().decode(u);}
+function nonce(){var a=new Uint8Array(12),s="",i;crypto.getRandomValues(a);for(i=0;i<a.length;i++)s+=(a[i]%36).toString(36);return s;}
+function fnv(t){var x=2166136261,i;for(i=0;i<t.length;i++){x^=t.charCodeAt(i);x=Math.imul(x,16777619);}return (x>>>0).toString(36);}
+function go(x){L.replace(NEW+path+q+(x||""));}
+var conf=null,m=/^#moved\.([a-z0-9]{10,24})\.(\d{1,3})\.([A-Za-z0-9_-]{0,400})$/.exec(h);
+if(m){conf={n:m[1],i:+m[2]};h="";try{h=m[3]?unb64(m[3]):"";}catch(e){h="";}if(h.charAt(0)!=="#")h="";}
+if(h.indexOf("#carry.")===0||h.indexOf("#moved.")===0)h="";
+var paths={"/":1,"/index.html":1,"/chlp-funder-ledger.html":1};
+if(!paths[path]){go(h);return;}
+var pend=parse(get(PEND));
+if(conf&&pend&&pend.n===conf.n&&pend.i===conf.i){
+if(conf.i+1<pend.N){pend.i=conf.i+1;if(!set(PEND,JSON.stringify(pend))){go(h);return;}}
+else{var c=parse(get(K1));if(c&&c.e&&typeof c.e==="object"){(pend.ids||[]).forEach(function(id){delete c.e[id];});if(Object.keys(c.e).length)set(K1,JSON.stringify(c));else del(K1);}if(pend.l)del(K2);del(PEND);pend=null;}}
+var d=parse(get(K1)),okD=!!(d&&d.v===1&&d.e&&typeof d.e==="object"&&!Array.isArray(d.e)),ids=okD?Object.keys(d.e).filter(function(id){return /^e[a-z0-9]{6,24}$/.test(id);}):[],lraw=get(K2),lobj=parse(lraw),okL=!!(lobj&&lobj.v===1&&typeof lobj.list==="string"&&lobj.list);
+if(!ids.length&&!okL){del(PEND);del(TRY);go(h);return;}
+var ent={};ids.forEach(function(id){ent[id]=d.e[id];});
+var S=JSON.stringify({v:1,on:d&&d.on?1:0,d:ent,l:okL?lraw:""}),u=new TextEncoder().encode(S),fmt="j";
+if(typeof CompressionStream==="function"){try{u=new Uint8Array(await new Response(new Blob([u]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer());fmt="z";}catch(e){u=new TextEncoder().encode(S);fmt="j";}}
+var enc=b64(u),N=Math.max(1,Math.ceil(enc.length/PART)),sum=enc.length+"."+fnv(enc),now=Date.now();
+var t=parse(get(TRY));if(!t||typeof t.t!=="number"||now-t.at>3600000)t={t:0,at:now};t.t+=1;
+if(N>200||t.t>N+12||!set(TRY,JSON.stringify(t))){go(h);return;}
+if(!pend||pend.sum!==sum||pend.N!==N||!(pend.i<N)){pend={n:nonce(),i:0,N:N,ids:ids,l:okL,sum:sum,at:now};if(!set(PEND,JSON.stringify(pend))){go(h);return;}}
+go("#carry."+[pend.n,pend.i,N,fmt,b64(new TextEncoder().encode(h)),enc.slice(pend.i*PART,(pend.i+1)*PART)].join("."));
+})();
+</script>
+<noscript><p>Your browser has scripts off, so please follow the link above.</p></noscript>
+</body>
+</html>
